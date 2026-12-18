@@ -1,5 +1,7 @@
 # imsearch
 
+> **Fork 说明**：本仓库是上游 [lolishinshi/imsearch](https://github.com/lolishinshi/imsearch) (`v3.0.2`) 的 **Windows x86_64 原生编译适配 Fork**（遵循原项目 **GNU GPL v3** 协议，完整保留上游提交历史与许可证）。Windows 便携版下载、改动清单及编译补丁请见 [WINDOWS.md](WINDOWS.md) 与 [patches/faiss-mingw64.patch](patches/faiss-mingw64.patch)。
+
 这是一个基于特征点匹配的大规模相似图片搜索工具，开发目的在于实现用「一小块截图」实现搜索完整图片的功能。
 
 ## 安装方式
