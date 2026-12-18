@@ -3,7 +3,10 @@ use std::cell::RefCell;
 use std::fs::File;
 use std::io::Cursor;
 use std::mem::size_of;
+#[cfg(unix)]
 use std::os::unix::fs::FileExt;
+#[cfg(windows)]
+use std::os::windows::fs::FileExt;
 use std::path::Path;
 use std::slice;
 
@@ -53,6 +56,28 @@ fn decompress_vec<T: Copy>(
     let mut output = TypedWriteBuf(Vec::with_capacity(len));
     decompressor.decompress_to_buffer(compressed, &mut output)?;
     Ok(output.0)
+}
+
+#[cfg(unix)]
+fn read_exact_at(file: &File, buf: &mut [u8], offset: u64) -> std::io::Result<()> {
+    file.read_exact_at(buf, offset)
+}
+
+#[cfg(windows)]
+fn read_exact_at(file: &File, mut buf: &mut [u8], mut offset: u64) -> std::io::Result<()> {
+    while !buf.is_empty() {
+        let n = file.seek_read(buf, offset)?;
+        if n == 0 {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::UnexpectedEof,
+                "failed to fill whole buffer",
+            ));
+        }
+        let tmp = buf;
+        buf = &mut tmp[n..];
+        offset += n as u64;
+    }
+    Ok(())
 }
 
 /// 磁盘倒排列表
@@ -107,7 +132,7 @@ impl<const N: usize> InvertedLists<N> for OnDiskInvlists<N> {
             buf.resize(size, 0);
 
             // 考虑到大部分读取为一次性的随机读取，此处使用 pread 而不是 mmap，来避免大量缺页中断
-            self.file.read_exact_at(&mut buf, offset as u64)?;
+            read_exact_at(&self.file, &mut buf, offset as u64)?;
 
             let (ids, codes) = buf.split_at(split);
 

@@ -7,7 +7,7 @@ edition = "2024"
 
 [dependencies.opencv]
 # 更新时记得修改 build.rs 里的版本号
-version = "=0.99.0"
+version = "=0.102.0"
 default-features = false
 features = ["features", "features2d", "imgproc"]
 

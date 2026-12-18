@@ -50,7 +50,7 @@ version = "0.1.0"
 path = "orb-slam3-sys"
 
 [dependencies.opencv]
-version = "=0.99.0"
+version = "=0.102.0"
 default-features = false
 features = [
     "clang-runtime",

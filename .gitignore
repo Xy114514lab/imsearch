@@ -7,3 +7,4 @@ cmake-build-debug
 
 /tests/dataset
 /tests/quantizer.bin
+/bin/
